@@ -23,7 +23,7 @@ class ASA_WVI_1P_Reader(ASA_WV_Reader):
         reader = ASA_WVI_1P_Reader('ASA_WVI_1PNPDK20040728_185756_000000902029_00027_12606_1040.N1:WV_001')
     """ 
 
-    def get_datatree(self, idx):
+    def get_datatree(self, idx, lazy=False):
         """
         Constructs a datatree corresponding to the given imagette index.
 
@@ -38,19 +38,25 @@ class ASA_WVI_1P_Reader(ASA_WV_Reader):
                 - /sq_ads: SQ ADS dataset.
                 - /processing_parameters: Processing parameters dataset.
         """
-        imagette_ds = self.read_imagette_mds(idx)
-        cross_spectra_ds = self.read_cross_spectra_mds(idx)
-        sq_ads_ds = self.read_sq_ads(idx)
-        processing_parameters_ds = self.read_processing_parameters_ads(idx)
-        geolocation_ads_ds = self.get_geolocation_ads_from_idx(idx)
-        
-        final_dict = {
-        "/imagette": imagette_ds,
-        "/cross_spectra": cross_spectra_ds,
-        "/geolocation_ads": geolocation_ads_ds,
-        "/sq_ads": sq_ads_ds,
-        "/processing_parameters": processing_parameters_ds
-        }
+        if lazy:
+            processing_parameters_ds = self.read_processing_parameters_ads(idx)
+            final_dict = {
+                "/processing_parameters": processing_parameters_ds,
+            }
+        else:    
+            imagette_ds = self.read_imagette_mds(idx)
+            cross_spectra_ds = self.read_cross_spectra_mds(idx)
+            sq_ads_ds = self.read_sq_ads(idx)
+            processing_parameters_ds = self.read_processing_parameters_ads(idx)
+            geolocation_ads_ds = self.get_geolocation_ads_from_idx(idx)
+            
+            final_dict = {
+            "/imagette": imagette_ds,
+            "/cross_spectra": cross_spectra_ds,
+            "/geolocation_ads": geolocation_ads_ds,
+            "/sq_ads": sq_ads_ds,
+            "/processing_parameters": processing_parameters_ds
+            }
 
         datatree = xr.DataTree.from_dict(final_dict)
         self.set_attributes(datatree)
