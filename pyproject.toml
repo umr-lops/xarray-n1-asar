@@ -1,5 +1,5 @@
 [project]
-name = "xarray-safe-asar"
+name = "xarray-n1-asar"
 description = "Python lib to read ASAR SLC product from ENVISAT mission (2002-2012)."
 readme = "README.md"
 authors = [
@@ -42,16 +42,19 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "coverage",  # testing
-    "mypy",  # linting
+    "mypy==2.4.0",  # linting (match .pre-commit-config.yaml rev)
+    "pandas-stubs",  # mypy stubs (pandas has no py.typed)
     "pytest",  # testing
-    "ruff"  # linting
+    "pytest-cov",  # testing coverage
+    "ruff==0.7.1",  # linting (match .pre-commit-config.yaml rev)
+    "cartopy",  # plotting (used by figures_wvi_1p)
 ]
 
 [project.urls]
 
-bugs = "https://github.com/umr-lops/xarray-safe-asar/issues"
-changelog = "https://github.com/umr-lops/xarray-safe-asar/blob/master/changelog.md"
-homepage = "https://github.com/umr-lops/xarray-safe-asar"
+bugs = "https://github.com/umr-lops/xarray-n1-asar/issues"
+changelog = "https://github.com/umr-lops/xarray-n1-asar/blob/master/changelog.md"
+homepage = "https://github.com/umr-lops/xarray-n1-asar"
 
 [build-system]
 requires = ["setuptools>=64.0", "setuptools-scm"]
@@ -66,11 +69,8 @@ fallback_version = "999"
 [tool.setuptools.package-data]
 "*" = ["*.*"]
 
-[tool.black]
-line-length = 100
-
 [tool.coverage.run]
-source = ["ceos_alos2"]
+source = ["n1_asar"]
 branch = true
 
 
@@ -90,5 +90,3 @@ warn_no_return = true
 module = "tests.*"
 allow_untyped_defs = true
 disable_error_code = "attr-defined"
-known_first_party = "n1_asar"
-

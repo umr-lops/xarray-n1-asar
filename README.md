@@ -1,6 +1,8 @@
 xarray-n1-asar
 ================
 
+[![PyPI](https://img.shields.io/pypi/v/xarray-n1-asar)](https://pypi.org/project/xarray-n1-asar/)
+[![codecov](https://img.shields.io/codecov/c/github/umr-lops/xarray-n1-asar)](https://app.codecov.io/gh/umr-lops/xarray-n1-asar)
 
 Python library to read ASAR SLC product from ENVISAT mission (2002-2012).
 Currently, the library supports the ASA_WVI_1P and ASA_WVW_2P file formats.
@@ -10,6 +12,12 @@ Currently, the library supports the ASA_WVI_1P and ASA_WVW_2P file formats.
 
 Installation
 --------
+From PyPI:
+```bash
+pip install xarray-n1-asar
+```
+
+Or from the repository (unreleased changes):
 ```bash
 pip install git+https://github.com/umr-lops/xarray-n1-asar.git
 ```
@@ -27,9 +35,3 @@ reader_1p = ASA_WVI_1P_Reader(file)
 file_2p = 'ASA_WVW_2PPIFR20110102_001940_000001053098_00088_46223_8874.N1'
 reader_2p = ASA_WVW_2P_Reader(file)
 ```
-
-
-
-
-
-
