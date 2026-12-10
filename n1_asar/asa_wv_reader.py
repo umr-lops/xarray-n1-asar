@@ -7,6 +7,7 @@ import numpy as np
 import xarray as xr
 import pandas as pd
 
+from pathlib import Path
 from datetime import datetime, timedelta
 
 
@@ -26,15 +27,16 @@ class ASA_WV_Reader:
         datatree (xr.DataTree or None): The DataTree object corresponding to the imagette index, if provided.
 
     """
+    def __init__(self, path):
 
-    def __init__(self, path: str) -> None:
-        if ":WV_" in path:
-            path, tail = path.rsplit(":WV_", maxsplit=1)
+        if ':WV_' in path:
+            path, tail = path.rsplit(':WV_', maxsplit=1)
         else:
             path, tail = path, None
 
-        self.file = open(path, "rb")
-
+        self.path = path
+        self.file = open(path, 'rb')
+        self.platform = self.get_platform()
         self.mph = self.read_mph()
         self.sph = self.read_sph()
         self.dsd_df = self.get_dsd_dataframe()
@@ -44,8 +46,30 @@ class ASA_WV_Reader:
         if tail:
             self.datatree = self.get_datatree(int(tail))
 
-    def get_datatree(self, idx: int) -> xr.DataTree:
-        raise NotImplementedError
+
+    def get_platform(self):
+        """
+        Returns the platform of the product.
+
+        Args:
+            path (str): Path to the product file.
+
+        Returns:
+            str: The platform of the product (e.g., 'Envisat', 'ERS-1', 'ERS-2').
+        """
+        if Path(self.path).suffix == '.N1':
+            platform = 'Envisat'
+        elif Path(self.path).suffix == '.E1':
+            platform = 'ERS-1'
+        elif Path(self.path).suffix == '.E2':
+            platform = 'ERS-2'
+        else:
+            raise ValueError(f"Unsupported file extension: {Path(self.path).suffix}. Supported extensions are .N1, .E1, and .E2.")
+        return platform
+
+    
+    def get_datatree(self, idx):
+        pass
 
     def set_attributes(self, datatree: xr.DataTree) -> None:
         """
@@ -2397,67 +2421,36 @@ class ASA_WV_Reader:
             ),
             "/orbit_state_vectors": xr.Dataset(
                 data_vars={
-                    "x_pos": (
-                        ["state_vect_time"],
-                        np.array([data[i] for i in range(333, 375, 9)]) * 1e-2,
-                        {
-                            "units": "m",
-                            "long_name": "X position in Earth fixed reference frame",
-                            "description": "",
-                        },
-                    ),
-                    "y_pos": (
-                        ["state_vect_time"],
-                        np.array([data[i] for i in range(334, 375, 9)]) * 1e-2,
-                        {
-                            "units": "m",
-                            "long_name": "Y position in Earth fixed reference frame",
-                            "description": "",
-                        },
-                    ),
-                    "z_pos": (
-                        ["state_vect_time"],
-                        np.array([data[i] for i in range(335, 375, 9)]) * 1e-2,
-                        {
-                            "units": "m",
-                            "long_name": "Z position in Earth fixed reference frame",
-                            "description": "",
-                        },
-                    ),
-                    "x_vel": (
-                        ["state_vect_time"],
-                        np.array([data[i] for i in range(336, 375, 9)]) * 1e-5,
-                        {
-                            "units": "m/s",
-                            "long_name": "X velocity relative to Earth fixed reference frame",
-                            "description": "",
-                        },
-                    ),
-                    "y_vel": (
-                        ["state_vect_time"],
-                        np.array([data[i] for i in range(337, 375, 9)]) * 1e-5,
-                        {
-                            "units": "m/s",
-                            "long_name": "Y velocity relative to Earth fixed reference frame",
-                            "description": "",
-                        },
-                    ),
-                    "z_vel": (
-                        ["state_vect_time"],
-                        np.array([data[i] for i in range(338, 375, 9)]) * 1e-5,
-                        {
-                            "units": "m/s",
-                            "long_name": "Z velocity relative to Earth fixed reference frame",
-                            "description": "",
-                        },
-                    ),
-                },
-                coords={
-                    "state_vect_time": (
-                        ["state_vect_time"],
-                        np.array([self.convert_mjd(data[i : i + 3]) for i in range(330, 375, 9)]),
-                        {"long_name": "Time of state vector", "description": ""},
-                    ),
+                'x_pos': (['state_vect_time'], np.array([data[i] for i in range(333, 375, 9)]) * 1e-2,
+                            {'units': 'm',
+                             'long_name': 'X position in Earth fixed reference frame',
+                             'description': ''
+                            }),
+                'y_pos': (['state_vect_time'], np.array([data[i] for i in range(334, 375, 9)]) * 1e-2,
+                            {'units': 'm',
+                             'long_name': 'Y position in Earth fixed reference frame',
+                             'description': ''
+                            }),
+                'z_pos': (['state_vect_time'], np.array([data[i] for i in range(335, 375, 9)]) * 1e-2,
+                            {'units': 'm',
+                             'long_name': 'Z position in Earth fixed reference frame',
+                             'description': ''
+                            }),
+                'x_vel': (['state_vect_time'], np.array([data[i] for i in range(336, 375, 9)]) * 1e-5,
+                            {'units': 'm/s',
+                             'long_name': 'X velocity relative to Earth fixed reference frame',
+                             'description': ''
+                            }),
+                'y_vel': (['state_vect_time'], np.array([data[i] for i in range(337, 375, 9)]) * 1e-5,
+                            {'units': 'm/s',
+                             'long_name': 'Y velocity relative to Earth fixed reference frame',
+                             'description': ''
+                            }),
+                'z_vel': (['state_vect_time'], np.array([data[i] for i in range(338, 375, 9)]) * 1e-5,
+                            {'units': 'm/s',
+                             'long_name': 'Z velocity relative to Earth fixed reference frame',
+                             'description': ''
+                            }),
                 },
             ),
             "/cal_info": xr.Dataset(
